@@ -1,0 +1,20 @@
+name: Keep Supabase Awake
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase auth health endpoint
+        env:
+          SUPABASE_URL: https://dxqzmytlwvlziuilwgpz.supabase.co
+          SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR4cXpteXRsd3Zseml1aWx3Z3B6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI3ODY1OTMsImV4cCI6MjA5ODM2MjU5M30.PCMZA7yvP-gBt886FRL7XrkKzGlE6hsntp9QpSZ8zbw
+        run: |
+          http_code="$(curl -sS -o /dev/null -w "%{http_code}" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            "${SUPABASE_URL}/auth/v1/health")"
+          echo "HTTP code: ${http_code}"

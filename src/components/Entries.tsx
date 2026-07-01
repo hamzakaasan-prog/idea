@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 
 // Пример работы с базой: читаем, добавляем и удаляем свои записи.
-// Таблица `entries` создаётся в supabase/schema.sql. Переделай это под свою идею:
-// вопросы для квиза, привычки, места, карточки — что угодно.
+// Таблица `entries` создаётся миграцией в supabase/migrations.
 type Entry = {
   id: string;
   title: string;
@@ -20,8 +19,13 @@ export function Entries({ userEmail }: { userEmail: string }) {
       .from('entries')
       .select('id, title, created_at')
       .order('created_at', { ascending: false });
-    if (error) setError(error.message);
-    else setEntries(data ?? []);
+
+    if (error) {
+      setError(error.message);
+    } else {
+      setError('');
+      setEntries(data ?? []);
+    }
   }
 
   useEffect(() => {
@@ -31,9 +35,11 @@ export function Entries({ userEmail }: { userEmail: string }) {
   async function add(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
+
     const { error } = await supabase.from('entries').insert({ title: title.trim() });
-    if (error) setError(error.message);
-    else {
+    if (error) {
+      setError(error.message);
+    } else {
       setTitle('');
       load();
     }
@@ -41,18 +47,21 @@ export function Entries({ userEmail }: { userEmail: string }) {
 
   async function remove(id: string) {
     const { error } = await supabase.from('entries').delete().eq('id', id);
-    if (error) setError(error.message);
-    else load();
+    if (error) {
+      setError(error.message);
+    } else {
+      load();
+    }
   }
 
   return (
     <section className="card">
-      <p className="hello">Привет, {userEmail} 👋</p>
+      <p className="hello">Привет, {userEmail}</p>
       <h2>Мои записи</h2>
 
       <form onSubmit={add} className="form-row">
         <input
-          placeholder="что добавить…"
+          placeholder="что добавить..."
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
@@ -62,13 +71,13 @@ export function Entries({ userEmail }: { userEmail: string }) {
       {error && <p className="message">{error}</p>}
 
       {entries.length === 0 ? (
-        <p className="empty">Пока пусто. Добавь первую запись 👆</p>
+        <p className="empty">Пока пусто. Добавь первую запись.</p>
       ) : (
         <ul className="list">
-          {entries.map((it) => (
-            <li key={it.id}>
-              <span>{it.title}</span>
-              <button className="ghost small" onClick={() => remove(it.id)}>
+          {entries.map((entry) => (
+            <li key={entry.id}>
+              <span>{entry.title}</span>
+              <button className="ghost small" onClick={() => remove(entry.id)}>
                 удалить
               </button>
             </li>

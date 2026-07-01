@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
 
-// Вход и регистрация по email + паролю. Это пример — Codex поможет улучшить (Google-вход и т.д.).
+// Вход и регистрация по email + паролю. Это пример, который можно расширить под проект.
 export function Auth() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -13,14 +13,19 @@ export function Auth() {
     e.preventDefault();
     setBusy(true);
     setMessage('');
+
     try {
-      const fn =
+      const authRequest =
         mode === 'signup'
           ? supabase.auth.signUp({ email, password })
           : supabase.auth.signInWithPassword({ email, password });
-      const { error } = await fn;
-      if (error) setMessage(error.message);
-      else if (mode === 'signup') setMessage('Готово! Проверь почту, если нужна подтверждалка.');
+      const { error } = await authRequest;
+
+      if (error) {
+        setMessage(error.message);
+      } else if (mode === 'signup') {
+        setMessage('Готово! Проверь почту, если нужно подтвердить аккаунт.');
+      }
     } catch {
       setMessage('Что-то пошло не так. Попробуй ещё раз.');
     } finally {
@@ -48,7 +53,7 @@ export function Auth() {
           required
         />
         <button type="submit" disabled={busy}>
-          {busy ? '…' : mode === 'signin' ? 'Войти' : 'Создать аккаунт'}
+          {busy ? '...' : mode === 'signin' ? 'Войти' : 'Создать аккаунт'}
         </button>
       </form>
       {message && <p className="message">{message}</p>}
@@ -56,7 +61,9 @@ export function Auth() {
         className="ghost"
         onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}
       >
-        {mode === 'signin' ? 'Нет аккаунта? Зарегистрируйся' : 'Уже есть аккаунт? Войти'}
+        {mode === 'signin'
+          ? 'Нет аккаунта? Зарегистрируйся'
+          : 'Уже есть аккаунт? Войти'}
       </button>
     </section>
   );
